@@ -104,8 +104,8 @@ find can't help: the code pane is virtualized, so only on-screen rows exist in t
 
 ## Themes
 
-`t` cycles six — **light**, **dark**, **solarized-light**, **solarized-dark**, **space**,
-**hailmary** — each with a matching Pygments palette, so syntax colours change with the
+`t` cycles seven — **light**, **dark**, **github**, **solarized-light**, **solarized-dark**,
+**space**, **hailmary** — each with a matching Pygments palette, so syntax colours change with the
 chrome. Theme, font, layout and sidebar width persist server-side, because every run gets
 a fresh port and `localStorage` is scoped per origin.
 

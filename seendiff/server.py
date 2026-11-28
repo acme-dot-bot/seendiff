@@ -25,6 +25,7 @@ STATIC = Path(__file__).parent / "static"
 THEME_STYLES = {
     "light": "default",
     "dark": "github-dark",
+    "github": "default",          # regraded to github.com's colours in index.html
     "solarized-dark": "solarized-dark",
     "solarized-light": "solarized-light",
     "space": "nord",

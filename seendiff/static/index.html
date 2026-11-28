@@ -83,6 +83,18 @@
   --neon: var(--add-sign);                      /* no white-mix on paper */
   --trough: color-mix(in srgb, #000 12%, var(--bg));
 }
+/* GitHub's own light diff view (Primer light): white page, #f6f8fa chrome,
+   and the line tints and syntax colours of github.com's PR diff */
+:root[data-theme="github"] {
+  --bg: #ffffff; --bg2: #f6f8fa; --fg: #1f2328; --fg-dim: #59636e;
+  --border: #d1d9e0; --accent: #0969da;
+  --add-bg: #dafbe1; --del-bg: #ffebe9;
+  --add-sign: #1a7f37; --del-sign: #cf222e; --mixed: #9a6700;
+  --sel-bg: rgba(84,174,255,.25); --focus-ring: #0969da;
+  --toast-bg: #24292f; --toast-fg: #ffffff;
+  --neon: var(--add-sign);                      /* no white-mix on a white page */
+  --trough: color-mix(in srgb, #000 12%, var(--bg));
+}
 :root[data-theme="space"] {
   --bg: #111113; --bg2: #1a1a1d; --fg: #b8bbc2; --fg-dim: #77797f;
   --border: #2b2b30; --accent: #9aa4ae;
@@ -124,6 +136,45 @@
 :root[data-theme="hailmary"] .hl .cm,
 :root[data-theme="hailmary"] .hl .cs { color: #6f6a60; }  /* comment */
 
+/* github syntax: pygments ships only github-dark, so the light palette is
+   pygments default regraded to github.com's prettylights colours */
+:root[data-theme="github"] .hl .k,
+:root[data-theme="github"] .hl .kc,
+:root[data-theme="github"] .hl .kd,
+:root[data-theme="github"] .hl .kn,
+:root[data-theme="github"] .hl .kp,
+:root[data-theme="github"] .hl .kr,
+:root[data-theme="github"] .hl .kt,
+:root[data-theme="github"] .hl .ow { color: #cf222e; font-weight: normal; }  /* keyword */
+:root[data-theme="github"] .hl .s,
+:root[data-theme="github"] .hl .s1,
+:root[data-theme="github"] .hl .s2,
+:root[data-theme="github"] .hl .sb,
+:root[data-theme="github"] .hl .sd,
+:root[data-theme="github"] .hl .se,
+:root[data-theme="github"] .hl .si,
+:root[data-theme="github"] .hl .sr { color: #0a3069; font-style: normal; }  /* string */
+:root[data-theme="github"] .hl .c,
+:root[data-theme="github"] .hl .c1,
+:root[data-theme="github"] .hl .cm,
+:root[data-theme="github"] .hl .cs,
+:root[data-theme="github"] .hl .ch { color: #59636e; font-style: normal; }  /* comment */
+:root[data-theme="github"] .hl .nf,
+:root[data-theme="github"] .hl .fm,
+:root[data-theme="github"] .hl .nc,
+:root[data-theme="github"] .hl .nd { color: #6639ba; font-weight: normal; }  /* function/class */
+:root[data-theme="github"] .hl .m,
+:root[data-theme="github"] .hl .mi,
+:root[data-theme="github"] .hl .mf,
+:root[data-theme="github"] .hl .mh,
+:root[data-theme="github"] .hl .nb,
+:root[data-theme="github"] .hl .bp,
+:root[data-theme="github"] .hl .no,
+:root[data-theme="github"] .hl .na { color: #0550ae; }  /* constant/attribute */
+:root[data-theme="github"] .hl .nt { color: #116329; font-weight: normal; }  /* tag */
+:root[data-theme="github"] .hl .nv,
+:root[data-theme="github"] .hl .vi { color: #953800; }  /* variable */
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* Scrollbars in the theme's own colours. scrollbar-color is the standard and
    what Firefox honours; the ::-webkit- rules give Chrome a thinner thumb with
@@ -162,7 +213,8 @@ button:hover { border-color: var(--accent); }
 #sb-title .wm-seen { color: color-mix(in srgb, var(--fg) 35%, #fff); }
 #sb-title .wm-diff { color: color-mix(in srgb, var(--fg) 70%, var(--fg-dim)); }
 :root[data-theme="light"] #sb-title .wm-seen,
-:root[data-theme="solarized-light"] #sb-title .wm-seen { color: var(--fg); }
+:root[data-theme="solarized-light"] #sb-title .wm-seen,
+:root[data-theme="github"] #sb-title .wm-seen { color: var(--fg); }
 #sb-stats { color: var(--fg-dim); font-size: 12px; margin-top: 2px; }
 #sb-base { color: var(--fg-dim); font-size: 11px; margin-top: 2px;
   font-family: var(--mono-font), monospace; }
@@ -226,15 +278,18 @@ button:hover { border-color: var(--accent); }
    --notches for a flat gradient turns the track and both lit layers solid in
    one move, geometry and snapping untouched. */
 :is(:root[data-theme="light"], :root[data-theme="dark"],
-    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"])
+    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"],
+    :root[data-theme="github"])
 :is(#sb-progress, #sb-progress span) {
   --notches: linear-gradient(var(--notch), var(--notch)); }
 :is(:root[data-theme="light"], :root[data-theme="dark"],
-    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"])
+    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"],
+    :root[data-theme="github"])
 #sb-progress span { border-radius: 2px; }
 /* the glow is the point on a dark base; over paper it only muddies, so the
-   two light themes go flat and lean on the trough for contrast */
-:is(:root[data-theme="light"], :root[data-theme="solarized-light"])
+   light themes go flat and lean on the trough for contrast */
+:is(:root[data-theme="light"], :root[data-theme="solarized-light"],
+    :root[data-theme="github"])
 :is(#sb-progress, .f-bar) .rev { filter: none; }
 /* space and hailmary keep the ticks and run roughly twice the bloom */
 :root[data-theme="space"] #sb-progress .rev {
@@ -624,7 +679,7 @@ function savePref(k, v) {
 const pane = $("pane"), spacer = $("spacer"), mm = $("minimap");
 const LH = parseFloat(getComputedStyle(document.documentElement)
                       .getPropertyValue("--line-height"));
-const THEMES = ["light", "dark", "solarized-light", "solarized-dark",
+const THEMES = ["light", "dark", "github", "solarized-light", "solarized-dark",
                 "space", "hailmary"];
 const FONTS = ["JetBrains Mono", "Ubuntu Sans Mono"];
 

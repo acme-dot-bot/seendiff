@@ -91,6 +91,10 @@ Also `--fetch` (never implicit), `--clear` (drop this branch's review state),
 **Seen** happens on its own — a block scrolls through the viewport, it's seen.
 **Reviewed** is always deliberate.
 
+`R` acts on the **focused block**: the one with a tinted wash, an edge line and a ringed
+checkbox. `←` `→` `n` move it, and it follows your scroll, so it's always a block on
+screen. If it ever isn't, `R` brings it into view first instead of marking it.
+
 ## Search
 
 `Ctrl-F` searches **every changed file**, not just the open one. Hits are marked in place

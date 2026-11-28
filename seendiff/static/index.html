@@ -643,6 +643,7 @@ mark.cur { background: color-mix(in srgb, var(--mixed) 65%, transparent);
       <tr><td>d / u</td><td>scroll half page</td></tr>
       <tr><td>V</td><td>mark all seen-but-unreviewed blocks in file reviewed</td></tr>
       <tr><td>f</td><td>mark whole file reviewed, next file</td></tr>
+      <tr><td>F</td><td>mark every file the filter shows reviewed (filter <code>tests/</code>, <code>.md</code>…)</td></tr>
       <tr><td>y</td><td>copy ref + content (selection or focused block)</td></tr>
       <tr><td>Y</td><td>copy refs for all unreviewed blocks in file</td></tr>
       <tr><td>s</td><td>toggle side-by-side / unified</td></tr>
@@ -1445,8 +1446,11 @@ function toggleReviewed(bi) {
   }
 }
 function toggleFileReviewed(f) {
-  const done = f.reviewed >= f.blocks;
-  if (done) {
+  setFileReviewed(f, f.reviewed < f.blocks);
+  renderSidebar(); renderRows(); drawMinimap();
+}
+function setFileReviewed(f, on) {   // saves and updates counts; caller renders
+  if (!on) {
     api("DELETE", "/api/reviewed?file=" + encodeURIComponent(f.path));
     if (f.path === curPath) blocks.forEach(b => { b.reviewed = false; b.seen = true; });
     meta.stats.reviewed -= f.reviewed; meta.stats.seen += f.reviewed;
@@ -1463,7 +1467,21 @@ function toggleFileReviewed(f) {
     f.reviewed = f.blocks; f.seen = 0;
     f.reviewed_w = f.weight; f.seen_w = 0;
   }
+}
+/* F: mark every file the sidebar filter shows. A folder is a filter of
+   "tests/", a kind of file one of ".md", so this needs no folder UI. With no
+   filter it does nothing, so it can never sweep the whole diff by accident. */
+function reviewFilteredFiles() {
+  const q = $("filter").value.toLowerCase();
+  if (!q) { toast("type a filter first (g), then F marks every file it shows"); return; }
+  const shown = meta.files.filter(f => f.path.toLowerCase().includes(q));
+  if (!shown.length) { toast(`no files match "${q}"`); return; }
+  const todo = shown.filter(f => f.reviewed < f.blocks);
+  if (!todo.length) { toast(`all ${shown.length} files matching "${q}" already reviewed`); return; }
+  todo.forEach(f => setFileReviewed(f, true));
   renderSidebar(); renderRows(); drawMinimap();
+  toast(`${todo.length} file${todo.length > 1 ? "s" : ""} matching "${q}" reviewed`);
+  if (todo.some(f => f.path === curPath)) nextUnreviewed(1);
 }
 function reviewSeenInFile() {   // V
   const targets = blocks.filter(b => b.seen && !b.reviewed);
@@ -2381,6 +2399,7 @@ addEventListener("keydown", e => {
   else if (k === "d") pane.scrollTop += pane.clientHeight / 2;
   else if (k === "u") pane.scrollTop -= pane.clientHeight / 2;
   else if (k === "V") { stop(); reviewSeenInFile(); }
+  else if (k === "F") { stop(); reviewFilteredFiles(); }
   else if (k === "f") { stop();
       const f = meta.files.find(x => x.path === curPath);
       if (f && f.reviewed < f.blocks) toggleFileReviewed(f);

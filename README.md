@@ -87,6 +87,7 @@ Also `--fetch` (never implicit), `--clear` (drop this branch's review state),
 | `Ctrl-F` | search all changed files — `⏎`/`⇧⏎` next / previous |
 | `g` | focus the file filter |
 | `h` | hide fully-reviewed files |
+| `o` | outline of this file in the right panel: components, functions, headings |
 | `t` | cycle theme &nbsp;•&nbsp; `?` help &nbsp;•&nbsp; `X` reset all state |
 
 **Seen** happens on its own — a block scrolls through the viewport, it's seen.
@@ -106,6 +107,19 @@ as you type, keeping their syntax colour, and ticked on the minimap.
 Queries are literal and smart-cased — all-lowercase matches any case, any capital makes it
 case-sensitive. `.*` toggles regex. Removed lines are searchable too. The browser's own
 find can't help: the code pane is virtualized, so only on-screen rows exist in the DOM.
+
+## Outline
+
+`o` opens the file's outline in the right panel, beside the search results: its
+components, functions, classes and headings, nested, each marked ○ ◐ ✓ for the change
+blocks inside it. Click a node to jump there; the node you're reading stays lit. For a
+large JSX page it reads as the component tree, with the details folded away.
+
+It works across languages without a grammar for each: it reads the Pygments token
+classes the file is already highlighted with (a function name is `nf`, a tag `nt`, a
+heading `gh` in every lexer) and nests by indentation. So it covers whatever highlights
+(JSX, TSX, HTML, Vue, Python, Go, Rust, Java, Markdown, CSS, YAML…), and says so on a file
+it can't read.
 
 ## Themes
 

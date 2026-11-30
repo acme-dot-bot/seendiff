@@ -17,6 +17,7 @@ from pygments.formatters import HtmlFormatter
 
 from . import git as G
 from . import highlight as H
+from . import outline as O
 from . import store
 from . import walkthrough as W
 
@@ -207,7 +208,8 @@ def _counts(fd: G.FileDiff, states) -> tuple[int, int, int, int, int, int]:
 
 def _build_file_payload(st: AppState, fd: G.FileDiff) -> dict:
     """The immutable part of /api/file (rows + tokens), disk-cached."""
-    key = hashlib.sha256(fd.path.encode()).hexdigest()[:16] + ".json"
+    # bump the suffix when the payload's shape changes: v2 added "outline"
+    key = hashlib.sha256(fd.path.encode()).hexdigest()[:16] + ".v2.json"
     disk = st.disk_cache_dir() / key
     if fd.path in st.file_cache:
         return st.file_cache[fd.path]
@@ -248,6 +250,7 @@ def _build_file_payload(st: AppState, fd: G.FileDiff) -> dict:
              "kind": b.kind if b.runs else "meta"}
             for b in fd.blocks
         ],
+        "outline": O.build(rows, toks),
         "lines": lines,
     }
     st.file_cache[fd.path] = payload

@@ -320,6 +320,8 @@ button:hover { border-color: var(--accent); }
   align-items: center; gap: 6px; border-left: 2px solid transparent; }
 .d-item { color: var(--fg-dim); }
 .d-item:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.d-item.sel { border-left-color: var(--accent); color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .d-arrow { width: 12px; flex: none; text-align: center; font-size: 10px; }
 .d-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; font-family: var(--mono-font), monospace; font-size: 12px; }
@@ -667,7 +669,7 @@ mark.cur { background: color-mix(in srgb, var(--mixed) 65%, transparent);
       <tr><td>d / u</td><td>scroll half page</td></tr>
       <tr><td>V</td><td>mark all seen-but-unreviewed blocks in file reviewed</td></tr>
       <tr><td>f</td><td>mark whole file reviewed, next unreviewed file</td></tr>
-      <tr><td>F</td><td>mark every file the filter shows reviewed (filter <code>tests/</code>, <code>.md</code>…)</td></tr>
+      <tr><td>F</td><td>mark every file in the clicked folder reviewed, or every file the filter shows (<code>.md</code>…)</td></tr>
       <tr><td>y</td><td>copy ref + content (selection or focused block)</td></tr>
       <tr><td>Y</td><td>copy refs for all unreviewed blocks in file</td></tr>
       <tr><td>o</td><td>outline of this file: its components, functions, headings (right panel)</td></tr>
@@ -829,6 +831,7 @@ function fileGlyph(f) {
   if (f.reviewed > 0 || f.seen > 0) return ["◐", ""];
   return ["○", ""];
 }
+let selDir = null;        // folder last clicked in the tree, until a file opens
 let collapsed = new Set(JSON.parse(localStorage.getItem("seendiff.collapsed") || "[]"));
 function saveCollapsed() {
   savePref("seendiff.collapsed", JSON.stringify([...collapsed]));
@@ -961,7 +964,7 @@ function renderTree(list, node, prefix, indent) {
     if (hideDone && child.agg.reviewed >= child.agg.blocks) continue;
     const isClosed = collapsed.has(full);
     const item = document.createElement("div");
-    item.className = "d-item";
+    item.className = "d-item" + (full === selDir ? " sel" : "");
     item.style.paddingLeft = (8 + indent * 14) + "px";
     const arrow = document.createElement("span");
     arrow.className = "d-arrow"; arrow.textContent = isClosed ? "▸" : "▾";
@@ -969,6 +972,7 @@ function renderTree(list, node, prefix, indent) {
     dn.className = "d-name"; dn.textContent = name + "/"; dn.title = full;
     item.append(arrow, dn, makeBar(child.agg.reviewed_w, child.agg.seen_w, child.agg.weight));
     item.onclick = () => {
+      selDir = full;                 // F now marks everything under it
       isClosed ? collapsed.delete(full) : collapsed.add(full);
       saveCollapsed(); renderSidebar();
     };
@@ -1084,6 +1088,7 @@ async function openFile(path, focusLine) {
                   - pane.clientHeight / 3)
     : 0;
   expandTo(path);
+  selDir = null;
   renderSidebar();
   $("filelist").querySelector(".f-item.cur")?.scrollIntoView({ block: "nearest" });
   renderRows(); drawMinimap(); renderOutline();
@@ -1575,19 +1580,28 @@ function setFileReviewed(f, on) {   // saves and updates counts; caller renders
     f.reviewed_w = f.weight; f.seen_w = 0;
   }
 }
-/* F: mark every file the sidebar filter shows. A folder is a filter of
-   "tests/", a kind of file one of ".md", so this needs no folder UI. With no
-   filter it does nothing, so it can never sweep the whole diff by accident. */
+/* F: mark every file under the folder selected in the tree (click it), or
+   failing that every file the sidebar filter shows (".md" for docs). With
+   neither it does nothing, so it can never sweep the whole diff by accident. */
 function reviewFilteredFiles() {
   const q = $("filter").value.toLowerCase();
-  if (!q) { toast("type a filter first (g), then F marks every file it shows"); return; }
-  const shown = meta.files.filter(f => f.path.toLowerCase().includes(q));
-  if (!shown.length) { toast(`no files match "${q}"`); return; }
+  let shown, what;
+  if (selDir) {
+    shown = meta.files.filter(f => f.path.startsWith(selDir + "/"));
+    what = `in ${selDir}/`;
+  } else if (q) {
+    shown = meta.files.filter(f => f.path.toLowerCase().includes(q));
+    what = `matching "${q}"`;
+  } else {
+    toast("click a folder, or type a filter (g), then F marks every file in it");
+    return;
+  }
+  if (!shown.length) { toast(`no files ${what}`); return; }
   const todo = shown.filter(f => f.reviewed < f.blocks);
-  if (!todo.length) { toast(`all ${shown.length} files matching "${q}" already reviewed`); return; }
+  if (!todo.length) { toast(`all ${shown.length} files ${what} already reviewed`); return; }
   todo.forEach(f => setFileReviewed(f, true));
   renderSidebar(); renderRows(); drawMinimap(); outlineGlyphs();
-  toast(`${todo.length} file${todo.length > 1 ? "s" : ""} matching "${q}" reviewed`);
+  toast(`${todo.length} file${todo.length > 1 ? "s" : ""} ${what} reviewed`);
   if (todo.some(f => f.path === curPath)) nextUnreviewed(1);
 }
 function reviewSeenInFile() {   // V

@@ -642,7 +642,7 @@ mark.cur { background: color-mix(in srgb, var(--mixed) 65%, transparent);
       <tr><td>j / k</td><td>scroll lines</td></tr>
       <tr><td>d / u</td><td>scroll half page</td></tr>
       <tr><td>V</td><td>mark all seen-but-unreviewed blocks in file reviewed</td></tr>
-      <tr><td>f</td><td>mark whole file reviewed, next file</td></tr>
+      <tr><td>f</td><td>mark whole file reviewed, next unreviewed file</td></tr>
       <tr><td>F</td><td>mark every file the filter shows reviewed (filter <code>tests/</code>, <code>.md</code>…)</td></tr>
       <tr><td>y</td><td>copy ref + content (selection or focused block)</td></tr>
       <tr><td>Y</td><td>copy refs for all unreviewed blocks in file</td></tr>
@@ -1058,9 +1058,19 @@ async function openFile(path, focusLine) {
     ? Math.max(0, offsets[viewOf[Math.min(focusLine - 1, file.lines.length - 1)]]
                   - pane.clientHeight / 3)
     : 0;
+  expandTo(path);
   renderSidebar();
+  $("filelist").querySelector(".f-item.cur")?.scrollIntoView({ block: "nearest" });
   renderRows(); drawMinimap();
   updateHash();
+}
+/* Opening a file (f, n, a link, a search hit) shows it in the tree: open any
+   collapsed folder above it. Only on open, so collapsing it again sticks. */
+function expandTo(path) {
+  const above = [...collapsed].filter(d => path.startsWith(d + "/"));
+  if (!above.length) return;
+  above.forEach(d => collapsed.delete(d));
+  saveCollapsed();
 }
 
 /* ---------- view rows ----------
@@ -1571,9 +1581,18 @@ function nextBlock(dir) {
   if (!blocks.length) return;
   focusBlock(Math.min(blocks.length - 1, Math.max(0, focusIdx + dir)));
 }
-function fileIndex() { return meta.files.findIndex(f => f.path === curPath); }
+/* Files in the order the tree draws them; ↑/↓, f and n walk this, not
+   meta.files. Git's byte order lists a folder's own files before its
+   subfolders and the tree lists subfolders first, so walking git's order
+   jumped around the tree. Mirrors renderTree's sort. */
+function treeOrder(node = buildTree(meta.files), out = []) {
+  const dirs = [...node.dirs.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [, child] of dirs) treeOrder(child, out);
+  for (const f of [...node.files].sort((a, b) => a.path.localeCompare(b.path))) out.push(f);
+  return out;
+}
 function visibleFiles() {
-  return meta.files.filter(f => !(hideDone && f.reviewed >= f.blocks));
+  return treeOrder().filter(f => !(hideDone && f.reviewed >= f.blocks));
 }
 function nextFile(dir) {
   const vis = visibleFiles();
@@ -1589,7 +1608,8 @@ async function nextUnreviewed(dir) {   // n / N — crosses file boundaries
       (dir > 0 ? i > focusIdx : i < focusIdx));
     if (order.length) { focusBlock(dir > 0 ? order[0] : order[order.length - 1]); return; }
   }
-  const files = meta.files, start = Math.max(0, fileIndex());
+  const files = treeOrder();
+  const start = Math.max(0, files.findIndex(f => f.path === curPath));
   for (let k = 1; k <= files.length; k++) {
     const j = ((start + dir * k) % files.length + files.length) % files.length;
     if (files[j].reviewed < files[j].blocks) {
@@ -2350,7 +2370,7 @@ addEventListener("keydown", e => {
   if (e.target === $("filter")) {
     if (e.key === "Escape") $("filter").blur();
     if (e.key === "Enter") {
-      const vis = visibleFiles().filter(f =>
+      const vis = meta.files.filter(f => !(hideDone && f.reviewed >= f.blocks) &&
         f.path.toLowerCase().includes($("filter").value.toLowerCase()));
       if (vis.length) { openFile(vis[0].path); $("filter").blur(); }
     }
@@ -2403,7 +2423,7 @@ addEventListener("keydown", e => {
   else if (k === "f") { stop();
       const f = meta.files.find(x => x.path === curPath);
       if (f && f.reviewed < f.blocks) toggleFileReviewed(f);
-      nextFile(1); }
+      nextUnreviewed(1); }   // skips files already reviewed, unlike ↓
   else if (k === "y") { stop(); copyRefWithContent(); }
   else if (k === "Y") { stop(); copyUnreviewedRefs(); }
   else if (k === "s") { stop(); setSplit(!split); }

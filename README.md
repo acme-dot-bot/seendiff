@@ -79,7 +79,7 @@ Also `--fetch` (never implicit), `--clear` (drop this branch's review state),
 | `n` `N` | next / previous **unreviewed** block |
 | `R` | toggle reviewed on the focused block, jump to next unreviewed |
 | `V` | mark every *seen* block in this file reviewed |
-| `f` | mark the whole file reviewed, move to the next file |
+| `f` | mark the whole file reviewed, move to the next unreviewed file |
 | `F` | mark every file the filter shows reviewed: `g`, type `tests/` or `.md`, `⏎`, `F` |
 | `y` | copy a `path:line` ref for the focused block, with its content |
 | `Y` | copy refs for everything still unreviewed |

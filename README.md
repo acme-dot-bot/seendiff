@@ -80,7 +80,7 @@ Also `--fetch` (never implicit), `--clear` (drop this branch's review state),
 | `R` | toggle reviewed on the focused block, jump to next unreviewed |
 | `V` | mark every *seen* block in this file reviewed |
 | `f` | mark the whole file reviewed, move to the next unreviewed file |
-| `F` | mark everything in a folder reviewed: click the folder, `F`. Or every file the filter shows: `g`, `.md`, `⏎`, `F` |
+| `F` | mark everything in a folder reviewed: click the folder, `F`. Or every file the filter shows: `g`, `.md`, `⏎`, `F`. A folder closes in the tree once it's all reviewed |
 | `y` | copy a `path:line` ref for the focused block, with its content |
 | `Y` | copy refs for everything still unreviewed |
 | `j` `k` `d` `u` | scroll |

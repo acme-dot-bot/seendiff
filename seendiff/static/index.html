@@ -1047,6 +1047,7 @@ function bumpStats(f, dSeen, dRev, w) {
   meta.stats.reviewed = Math.max(0, meta.stats.reviewed + dRev);
   meta.stats.seen_w = Math.max(0, meta.stats.seen_w + dSeen * w);
   meta.stats.reviewed_w = Math.max(0, meta.stats.reviewed_w + dRev * w);
+  if (dRev > 0) closeDoneDirs(f);
   renderSidebar();
 }
 
@@ -1101,6 +1102,24 @@ function expandTo(path) {
   if (!above.length) return;
   above.forEach(d => collapsed.delete(d));
   saveCollapsed();
+}
+/* A folder closes itself in the tree once everything in it is reviewed:
+   called when f has just become fully reviewed, it closes each folder above
+   f that this completed. Only at that moment, so opening it again sticks. */
+function closeDoneDirs(f) {
+  if (f.reviewed < f.blocks) return;
+  let node = buildTree(meta.files), prefix = "", changed = false;
+  for (;;) {
+    const hit = [...node.dirs].find(([name]) => f.path.startsWith(prefix + name + "/"));
+    if (!hit) break;
+    const [name, child] = hit, full = prefix + name;
+    const agg = aggregate(child);
+    if (agg.reviewed >= agg.blocks && !collapsed.has(full)) {
+      collapsed.add(full); changed = true;
+    }
+    node = child; prefix = full + "/";
+  }
+  if (changed) saveCollapsed();
 }
 
 /* ---------- outline (right panel) ----------
@@ -1578,6 +1597,7 @@ function setFileReviewed(f, on) {   // saves and updates counts; caller renders
     meta.stats.seen_w -= f.seen_w;
     f.reviewed = f.blocks; f.seen = 0;
     f.reviewed_w = f.weight; f.seen_w = 0;
+    closeDoneDirs(f);
   }
 }
 /* F: mark every file under the folder selected in the tree (click it), or

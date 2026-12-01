@@ -90,10 +90,13 @@ def highlight_rows(rows, filename: str) -> list[list[tuple[str, str]]] | None:
     try:
         new_rows = [r for r in rows if r.type != "del"]
         old_rows = [r for r in rows if r.type != "add"]
-        new_toks = tokenize_lines("\n".join(r.text for r in new_rows), lexer,
-                                  len(new_rows))
-        old_toks = tokenize_lines("\n".join(r.text for r in old_rows), lexer,
-                                  len(old_rows))
+        # each side ends in a newline, as the file does: lexers that match
+        # line-ending constructs (a Markdown heading) miss them on the last
+        # line otherwise. tokenize_lines clamps the extra empty line.
+        new_toks = tokenize_lines("".join(r.text + "\n" for r in new_rows),
+                                  lexer, len(new_rows))
+        old_toks = tokenize_lines("".join(r.text + "\n" for r in old_rows),
+                                  lexer, len(old_rows))
         out: list[list[tuple[str, str]]] = []
         ni = oi = 0
         for r in rows:

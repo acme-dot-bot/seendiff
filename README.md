@@ -79,17 +79,23 @@ Also `--fetch` (never implicit), `--clear` (drop this branch's review state),
 | `n` `N` | next / previous **unreviewed** block |
 | `R` | toggle reviewed on the focused block, jump to next unreviewed |
 | `V` | mark every *seen* block in this file reviewed |
-| `f` | mark the whole file reviewed, move to the next file |
+| `f` | mark the whole file reviewed, move to the next unreviewed file |
+| `F` | mark everything in a folder reviewed: click the folder, `F`. Or every file the filter shows: `g`, `.md`, `⏎`, `F`. A folder closes in the tree once it's all reviewed |
 | `y` | copy a `path:line` ref for the focused block, with its content |
 | `Y` | copy refs for everything still unreviewed |
 | `j` `k` `d` `u` | scroll |
 | `Ctrl-F` | search all changed files — `⏎`/`⇧⏎` next / previous |
 | `g` | focus the file filter |
 | `h` | hide fully-reviewed files |
+| `o` | outline of this file in the right panel: components, functions, headings |
 | `t` | cycle theme &nbsp;•&nbsp; `?` help &nbsp;•&nbsp; `X` reset all state |
 
 **Seen** happens on its own — a block scrolls through the viewport, it's seen.
 **Reviewed** is always deliberate.
+
+`R` acts on the **focused block**: the one with a tinted wash, an edge line and a ringed
+checkbox. `←` `→` `n` move it, and it follows your scroll, so it's always a block on
+screen. If it ever isn't, `R` brings it into view first instead of marking it.
 
 ## Search
 
@@ -102,10 +108,23 @@ Queries are literal and smart-cased — all-lowercase matches any case, any capi
 case-sensitive. `.*` toggles regex. Removed lines are searchable too. The browser's own
 find can't help: the code pane is virtualized, so only on-screen rows exist in the DOM.
 
+## Outline
+
+`o` opens the file's outline in the right panel, beside the search results: its
+components, functions, classes and headings, nested, each marked ○ ◐ ✓ for the change
+blocks inside it. Click a node to jump there; the node you're reading stays lit. For a
+large JSX page it reads as the component tree, with the details folded away.
+
+It works across languages without a grammar for each: it reads the Pygments token
+classes the file is already highlighted with (a function name is `nf`, a tag `nt`, a
+heading `gh` in every lexer) and nests by indentation. So it covers whatever highlights
+(JSX, TSX, HTML, Vue, Python, Go, Rust, Java, Markdown, CSS, YAML…), and says so on a file
+it can't read.
+
 ## Themes
 
-`t` cycles six — **light**, **dark**, **solarized-light**, **solarized-dark**, **space**,
-**hailmary** — each with a matching Pygments palette, so syntax colours change with the
+`t` cycles seven — **light**, **dark**, **github**, **solarized-light**, **solarized-dark**,
+**space**, **hailmary** — each with a matching Pygments palette, so syntax colours change with the
 chrome. Theme, font, layout and sidebar width persist server-side, because every run gets
 a fresh port and `localStorage` is scoped per origin.
 

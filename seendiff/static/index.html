@@ -83,6 +83,18 @@
   --neon: var(--add-sign);                      /* no white-mix on paper */
   --trough: color-mix(in srgb, #000 12%, var(--bg));
 }
+/* GitHub's own light diff view (Primer light): white page, #f6f8fa chrome,
+   and the line tints and syntax colours of github.com's PR diff */
+:root[data-theme="github"] {
+  --bg: #ffffff; --bg2: #f6f8fa; --fg: #1f2328; --fg-dim: #59636e;
+  --border: #d1d9e0; --accent: #0969da;
+  --add-bg: #dafbe1; --del-bg: #ffebe9;
+  --add-sign: #1a7f37; --del-sign: #cf222e; --mixed: #9a6700;
+  --sel-bg: rgba(84,174,255,.25); --focus-ring: #0969da;
+  --toast-bg: #24292f; --toast-fg: #ffffff;
+  --neon: var(--add-sign);                      /* no white-mix on a white page */
+  --trough: color-mix(in srgb, #000 12%, var(--bg));
+}
 :root[data-theme="space"] {
   --bg: #111113; --bg2: #1a1a1d; --fg: #b8bbc2; --fg-dim: #77797f;
   --border: #2b2b30; --accent: #9aa4ae;
@@ -124,6 +136,45 @@
 :root[data-theme="hailmary"] .hl .cm,
 :root[data-theme="hailmary"] .hl .cs { color: #6f6a60; }  /* comment */
 
+/* github syntax: pygments ships only github-dark, so the light palette is
+   pygments default regraded to github.com's prettylights colours */
+:root[data-theme="github"] .hl .k,
+:root[data-theme="github"] .hl .kc,
+:root[data-theme="github"] .hl .kd,
+:root[data-theme="github"] .hl .kn,
+:root[data-theme="github"] .hl .kp,
+:root[data-theme="github"] .hl .kr,
+:root[data-theme="github"] .hl .kt,
+:root[data-theme="github"] .hl .ow { color: #cf222e; font-weight: normal; }  /* keyword */
+:root[data-theme="github"] .hl .s,
+:root[data-theme="github"] .hl .s1,
+:root[data-theme="github"] .hl .s2,
+:root[data-theme="github"] .hl .sb,
+:root[data-theme="github"] .hl .sd,
+:root[data-theme="github"] .hl .se,
+:root[data-theme="github"] .hl .si,
+:root[data-theme="github"] .hl .sr { color: #0a3069; font-style: normal; }  /* string */
+:root[data-theme="github"] .hl .c,
+:root[data-theme="github"] .hl .c1,
+:root[data-theme="github"] .hl .cm,
+:root[data-theme="github"] .hl .cs,
+:root[data-theme="github"] .hl .ch { color: #59636e; font-style: normal; }  /* comment */
+:root[data-theme="github"] .hl .nf,
+:root[data-theme="github"] .hl .fm,
+:root[data-theme="github"] .hl .nc,
+:root[data-theme="github"] .hl .nd { color: #6639ba; font-weight: normal; }  /* function/class */
+:root[data-theme="github"] .hl .m,
+:root[data-theme="github"] .hl .mi,
+:root[data-theme="github"] .hl .mf,
+:root[data-theme="github"] .hl .mh,
+:root[data-theme="github"] .hl .nb,
+:root[data-theme="github"] .hl .bp,
+:root[data-theme="github"] .hl .no,
+:root[data-theme="github"] .hl .na { color: #0550ae; }  /* constant/attribute */
+:root[data-theme="github"] .hl .nt { color: #116329; font-weight: normal; }  /* tag */
+:root[data-theme="github"] .hl .nv,
+:root[data-theme="github"] .hl .vi { color: #953800; }  /* variable */
+
 * { box-sizing: border-box; margin: 0; padding: 0; }
 /* Scrollbars in the theme's own colours. scrollbar-color is the standard and
    what Firefox honours; the ::-webkit- rules give Chrome a thinner thumb with
@@ -162,7 +213,8 @@ button:hover { border-color: var(--accent); }
 #sb-title .wm-seen { color: color-mix(in srgb, var(--fg) 35%, #fff); }
 #sb-title .wm-diff { color: color-mix(in srgb, var(--fg) 70%, var(--fg-dim)); }
 :root[data-theme="light"] #sb-title .wm-seen,
-:root[data-theme="solarized-light"] #sb-title .wm-seen { color: var(--fg); }
+:root[data-theme="solarized-light"] #sb-title .wm-seen,
+:root[data-theme="github"] #sb-title .wm-seen { color: var(--fg); }
 #sb-stats { color: var(--fg-dim); font-size: 12px; margin-top: 2px; }
 #sb-base { color: var(--fg-dim); font-size: 11px; margin-top: 2px;
   font-family: var(--mono-font), monospace; }
@@ -226,15 +278,18 @@ button:hover { border-color: var(--accent); }
    --notches for a flat gradient turns the track and both lit layers solid in
    one move, geometry and snapping untouched. */
 :is(:root[data-theme="light"], :root[data-theme="dark"],
-    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"])
+    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"],
+    :root[data-theme="github"])
 :is(#sb-progress, #sb-progress span) {
   --notches: linear-gradient(var(--notch), var(--notch)); }
 :is(:root[data-theme="light"], :root[data-theme="dark"],
-    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"])
+    :root[data-theme="solarized-dark"], :root[data-theme="solarized-light"],
+    :root[data-theme="github"])
 #sb-progress span { border-radius: 2px; }
 /* the glow is the point on a dark base; over paper it only muddies, so the
-   two light themes go flat and lean on the trough for contrast */
-:is(:root[data-theme="light"], :root[data-theme="solarized-light"])
+   light themes go flat and lean on the trough for contrast */
+:is(:root[data-theme="light"], :root[data-theme="solarized-light"],
+    :root[data-theme="github"])
 :is(#sb-progress, .f-bar) .rev { filter: none; }
 /* space and hailmary keep the ticks and run roughly twice the bloom */
 :root[data-theme="space"] #sb-progress .rev {
@@ -265,6 +320,8 @@ button:hover { border-color: var(--accent); }
   align-items: center; gap: 6px; border-left: 2px solid transparent; }
 .d-item { color: var(--fg-dim); }
 .d-item:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.d-item.sel { border-left-color: var(--accent); color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 10%, transparent); }
 .d-arrow { width: 12px; flex: none; text-align: center; font-size: 10px; }
 .d-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; font-family: var(--mono-font), monospace; font-size: 12px; }
@@ -315,7 +372,7 @@ button:hover { border-color: var(--accent); }
   line-height: var(--line-height); display: flex; align-items: flex-start; }
 .row.add { background: var(--add-bg); }
 .row.del { background: var(--del-bg); }
-.row.focused-block { box-shadow: inset 2px 0 0 var(--focus-ring); }
+.row.focused-block { box-shadow: inset 3px 0 0 var(--focus-ring); }
 .row.selected .ln.new, .row.selected .content { background: var(--sel-bg); }
 .ln { flex: none; width: 4.5em; padding-right: 8px; text-align: right;
   color: var(--fg-dim); cursor: pointer; user-select: none; font-size: 11px; }
@@ -342,6 +399,17 @@ button:hover { border-color: var(--accent); }
 .row.split .half.add .sign { color: var(--add-sign); }
 .row.split .half.del .sign { color: var(--del-sign); }
 .row.split.selected .half { background: var(--sel-bg); }
+/* The focused block is the one R marks, so it has to be findable at a glance:
+   a faint wash of the focus colour layered over its add/del tint, and a ring on
+   its checkbox. In split view the halves paint over the row, so they carry the
+   wash and the left half carries the edge line. */
+.row.focused-block, .row.split.focused-block .half {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--focus-ring) 8%, transparent),
+    color-mix(in srgb, var(--focus-ring) 8%, transparent)); }
+.row.split.focused-block .half.left { box-shadow: inset 3px 0 0 var(--focus-ring); }
+.row.focused-block .chk[data-active] { outline: 1px solid var(--focus-ring);
+  outline-offset: -1px; border-radius: 3px; }
 #empty-msg { padding: 48px; color: var(--fg-dim); font-size: 14px;
   font-family: system-ui, sans-serif; }
 
@@ -445,7 +513,10 @@ mark.cur { background: color-mix(in srgb, var(--mixed) 65%, transparent);
 #sp-resizer:hover, #sp-resizer.active { background: var(--accent); opacity: .5; }
 #sp-head { display: flex; align-items: baseline; gap: 8px; flex: none;
   padding: 8px 10px 6px; border-bottom: 1px solid var(--border); }
-#sp-title { font-weight: 600; font-size: 12.5px; }
+.sp-tab { font-size: 12px; padding: 1px 8px; border-color: transparent;
+  color: var(--fg-dim); flex: none; }
+.sp-tab.on { color: var(--fg); border-color: var(--border); background: var(--bg);
+  font-weight: 600; }
 #sp-sub { color: var(--fg-dim); font-size: 11px; flex: 1; min-width: 0;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #sp-close { font-size: 11px; flex: none; padding: 0 5px; }
@@ -465,7 +536,26 @@ mark.cur { background: color-mix(in srgb, var(--mixed) 65%, transparent);
 .sr-hit.del .sr-ln { color: var(--del-sign); }
 .sr-txt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; font-family: var(--mono-font), monospace; font-size: 11.5px; }
-#s-note { padding: 14px 12px; color: var(--fg-dim); font-size: 12px; }
+#s-note, .o-note { padding: 14px 12px; color: var(--fg-dim); font-size: 12px; }
+#s-results[hidden], #o-list[hidden] { display: none; }
+/* outline tab: the file's structure, nested by depth, each node marked with
+   the sidebar's glyphs for the change blocks inside it */
+#o-list { overflow-y: auto; flex: 1; padding: 4px 0 12px; }
+.o-node { display: flex; gap: 6px; align-items: baseline; padding: 1px 10px 1px 8px;
+  cursor: pointer; border-left: 2px solid transparent; white-space: nowrap;
+  font-family: var(--mono-font), monospace; font-size: 11.5px; }
+.o-node:hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+.o-node.cur { border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.o-glyph { flex: none; width: 1em; text-align: center; color: var(--fg-dim); }
+.o-glyph.todo { color: var(--mixed); }
+.o-glyph.part { color: color-mix(in srgb, var(--add-sign) 60%, var(--fg-dim)); }
+.o-glyph.done { color: var(--add-sign); }
+.o-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.o-node.k-def .o-name { color: var(--fg); font-weight: 600; }
+.o-node.k-tag .o-name { color: var(--accent); }
+.o-node.k-tag.intrinsic .o-name { color: var(--fg-dim); }   /* div, p: less than a Component */
+.o-node.k-h .o-name { font-family: system-ui, sans-serif; font-weight: 600; }
 
 /* ---- minimap ---- */
 #minimap { flex: none; width: 14px; cursor: pointer; background: var(--bg2);
@@ -559,11 +649,13 @@ mark.cur { background: color-mix(in srgb, var(--mixed) 65%, transparent);
 <aside id="s-panel" hidden>
   <div id="sp-resizer" title="drag to resize"></div>
   <div id="sp-head">
-    <span id="sp-title">results</span>
+    <button class="sp-tab" id="sp-tab-outline" title="outline of this file (o)">outline</button>
+    <button class="sp-tab" id="sp-tab-results" title="search results (Ctrl-F)">results</button>
     <span id="sp-sub"></span>
-    <button id="sp-close" title="dismiss the results panel">✕</button>
+    <button id="sp-close" title="close this tab">✕</button>
   </div>
   <div id="s-results"></div>
+  <div id="o-list" hidden></div>
 </aside>
 <div id="help-overlay">
   <div id="help">
@@ -576,9 +668,11 @@ mark.cur { background: color-mix(in srgb, var(--mixed) 65%, transparent);
       <tr><td>j / k</td><td>scroll lines</td></tr>
       <tr><td>d / u</td><td>scroll half page</td></tr>
       <tr><td>V</td><td>mark all seen-but-unreviewed blocks in file reviewed</td></tr>
-      <tr><td>f</td><td>mark whole file reviewed, next file</td></tr>
+      <tr><td>f</td><td>mark whole file reviewed, next unreviewed file</td></tr>
+      <tr><td>F</td><td>mark every file in the clicked folder reviewed, or every file the filter shows (<code>.md</code>…)</td></tr>
       <tr><td>y</td><td>copy ref + content (selection or focused block)</td></tr>
       <tr><td>Y</td><td>copy refs for all unreviewed blocks in file</td></tr>
+      <tr><td>o</td><td>outline of this file: its components, functions, headings (right panel)</td></tr>
       <tr><td>s</td><td>toggle side-by-side / unified</td></tr>
       <tr><td>Ctrl-F</td><td>search all changed files — ⏎ / ⇧⏎ next / prev · Esc closes</td></tr>
       <tr><td>g</td><td>focus file filter</td></tr>
@@ -624,7 +718,7 @@ function savePref(k, v) {
 const pane = $("pane"), spacer = $("spacer"), mm = $("minimap");
 const LH = parseFloat(getComputedStyle(document.documentElement)
                       .getPropertyValue("--line-height"));
-const THEMES = ["light", "dark", "solarized-light", "solarized-dark",
+const THEMES = ["light", "dark", "github", "solarized-light", "solarized-dark",
                 "space", "hailmary"];
 const FONTS = ["JetBrains Mono", "Ubuntu Sans Mono"];
 
@@ -737,6 +831,7 @@ function fileGlyph(f) {
   if (f.reviewed > 0 || f.seen > 0) return ["◐", ""];
   return ["○", ""];
 }
+let selDir = null;        // folder last clicked in the tree, until a file opens
 let collapsed = new Set(JSON.parse(localStorage.getItem("seendiff.collapsed") || "[]"));
 function saveCollapsed() {
   savePref("seendiff.collapsed", JSON.stringify([...collapsed]));
@@ -869,7 +964,7 @@ function renderTree(list, node, prefix, indent) {
     if (hideDone && child.agg.reviewed >= child.agg.blocks) continue;
     const isClosed = collapsed.has(full);
     const item = document.createElement("div");
-    item.className = "d-item";
+    item.className = "d-item" + (full === selDir ? " sel" : "");
     item.style.paddingLeft = (8 + indent * 14) + "px";
     const arrow = document.createElement("span");
     arrow.className = "d-arrow"; arrow.textContent = isClosed ? "▸" : "▾";
@@ -877,6 +972,7 @@ function renderTree(list, node, prefix, indent) {
     dn.className = "d-name"; dn.textContent = name + "/"; dn.title = full;
     item.append(arrow, dn, makeBar(child.agg.reviewed_w, child.agg.seen_w, child.agg.weight));
     item.onclick = () => {
+      selDir = full;                 // F now marks everything under it
       isClosed ? collapsed.delete(full) : collapsed.add(full);
       saveCollapsed(); renderSidebar();
     };
@@ -951,6 +1047,7 @@ function bumpStats(f, dSeen, dRev, w) {
   meta.stats.reviewed = Math.max(0, meta.stats.reviewed + dRev);
   meta.stats.seen_w = Math.max(0, meta.stats.seen_w + dSeen * w);
   meta.stats.reviewed_w = Math.max(0, meta.stats.reviewed_w + dRev * w);
+  if (dRev > 0) closeDoneDirs(f);
   renderSidebar();
 }
 
@@ -991,9 +1088,110 @@ async function openFile(path, focusLine) {
     ? Math.max(0, offsets[viewOf[Math.min(focusLine - 1, file.lines.length - 1)]]
                   - pane.clientHeight / 3)
     : 0;
+  expandTo(path);
+  selDir = null;
   renderSidebar();
-  renderRows(); drawMinimap();
+  $("filelist").querySelector(".f-item.cur")?.scrollIntoView({ block: "nearest" });
+  renderRows(); drawMinimap(); renderOutline();
   updateHash();
+}
+/* Opening a file (f, n, a link, a search hit) shows it in the tree: open any
+   collapsed folder above it. Only on open, so collapsing it again sticks. */
+function expandTo(path) {
+  const above = [...collapsed].filter(d => path.startsWith(d + "/"));
+  if (!above.length) return;
+  above.forEach(d => collapsed.delete(d));
+  saveCollapsed();
+}
+/* A folder closes itself in the tree once everything in it is reviewed:
+   called when f has just become fully reviewed, it closes each folder above
+   f that this completed. Only at that moment, so opening it again sticks. */
+function closeDoneDirs(f) {
+  if (f.reviewed < f.blocks) return;
+  let node = buildTree(meta.files), prefix = "", changed = false;
+  for (;;) {
+    const hit = [...node.dirs].find(([name]) => f.path.startsWith(prefix + name + "/"));
+    if (!hit) break;
+    const [name, child] = hit, full = prefix + name;
+    const agg = aggregate(child);
+    if (agg.reviewed >= agg.blocks && !collapsed.has(full)) {
+      collapsed.add(full); changed = true;
+    }
+    node = child; prefix = full + "/";
+  }
+  if (changed) saveCollapsed();
+}
+
+/* ---------- outline (right panel) ----------
+   Nodes come from outline.py: {i: first line, e: last line, d: indent, k:
+   kind, n: name}. A node's depth is how many open nodes above it have a
+   smaller d. Its glyph sums the change blocks inside its lines, the way the
+   sidebar's file glyph does. */
+let outlineOn = localStorage.getItem("seendiff.outline") === "1";
+let rpTab = outlineOn ? "outline" : "results";
+let olEls = [];                  // [node, element], in line order
+function nodeGlyph(nd) {
+  const inside = blocks.filter(b => b.l0 <= nd.e && b.l1 >= nd.i);
+  if (!inside.length) return ["", ""];
+  if (inside.every(b => b.reviewed)) return ["✓", "done"];
+  if (inside.some(b => b.reviewed || b.seen)) return ["◐", "part"];
+  return ["○", "todo"];
+}
+function renderOutline() {
+  const box = $("o-list");
+  box.textContent = ""; olEls = [];
+  if ($("s-panel").hidden || rpTab !== "outline") return;
+  const note = msg => {
+    const d = document.createElement("div");
+    d.className = "o-note"; d.textContent = msg; box.append(d);
+  };
+  if (!file) { note("open a file"); return; }
+  if (!file.outline) {
+    note(file.skip_reason ? `no outline: ${file.skip_reason}`
+                          : `no outline for ${file.lang} files`);
+    return;
+  }
+  if (!file.outline.length) { note("nothing to outline in this file"); return; }
+  const open = [];
+  for (const nd of file.outline) {
+    while (open.length && open[open.length - 1] >= nd.d) open.pop();
+    const el = document.createElement("div");
+    el.className = "o-node k-" + nd.k
+      + (nd.k === "tag" && /^[a-z]/.test(nd.n) ? " intrinsic" : "");
+    el.style.paddingLeft = (8 + open.length * 12) + "px";
+    open.push(nd.d);
+    const g = document.createElement("span");
+    const name = document.createElement("span");
+    name.className = "o-name";
+    name.textContent = nd.k === "tag" ? `<${nd.n}>` : nd.n;
+    const ln = file.lines[nd.i];
+    el.title = `line ${ln.new ?? ln.old}`;
+    el.append(g, name);
+    el.onclick = () => {
+      pane.scrollTop = Math.max(0, offsets[viewOf[nd.i]] - pane.clientHeight / 3);
+    };
+    box.append(el); olEls.push([nd, el]);
+  }
+  outlineGlyphs(); outlineCur();
+}
+function outlineGlyphs() {
+  for (const [nd, el] of olEls) {
+    const [g, cls] = nodeGlyph(nd);
+    el.firstChild.textContent = g; el.firstChild.className = "o-glyph " + cls;
+  }
+}
+function outlineCur() {        // the deepest node holding the pane's upper third
+  if (!olEls.length) return;
+  const vr = viewRows[findRow(pane.scrollTop + pane.clientHeight / 3)];
+  if (!vr) return;
+  const line = vr[1] ?? vr[0];
+  let cur = null;
+  for (const [nd, el] of olEls) {
+    if (nd.i > line) break;
+    if (nd.e >= line) cur = el;
+  }
+  for (const [, el] of olEls) el.classList.toggle("cur", el === cur);
+  cur?.scrollIntoView({ block: "nearest" });
 }
 
 /* ---------- view rows ----------
@@ -1365,7 +1563,7 @@ function setLocal(b, seen, reviewed) {
   const isSeen = seen && !reviewed, isRev = reviewed;
   if (f) bumpStats(f, (isSeen ? 1 : 0) - (wasSeen ? 1 : 0),
                    (isRev ? 1 : 0) - (wasRev ? 1 : 0), blockWeight(b));
-  renderRows(); drawMinimap();
+  renderRows(); drawMinimap(); outlineGlyphs();
 }
 function toggleReviewed(bi) {
   const b = blocks[bi];
@@ -1379,8 +1577,11 @@ function toggleReviewed(bi) {
   }
 }
 function toggleFileReviewed(f) {
-  const done = f.reviewed >= f.blocks;
-  if (done) {
+  setFileReviewed(f, f.reviewed < f.blocks);
+  renderSidebar(); renderRows(); drawMinimap(); outlineGlyphs();
+}
+function setFileReviewed(f, on) {   // saves and updates counts; caller renders
+  if (!on) {
     api("DELETE", "/api/reviewed?file=" + encodeURIComponent(f.path));
     if (f.path === curPath) blocks.forEach(b => { b.reviewed = false; b.seen = true; });
     meta.stats.reviewed -= f.reviewed; meta.stats.seen += f.reviewed;
@@ -1396,8 +1597,32 @@ function toggleFileReviewed(f) {
     meta.stats.seen_w -= f.seen_w;
     f.reviewed = f.blocks; f.seen = 0;
     f.reviewed_w = f.weight; f.seen_w = 0;
+    closeDoneDirs(f);
   }
-  renderSidebar(); renderRows(); drawMinimap();
+}
+/* F: mark every file under the folder selected in the tree (click it), or
+   failing that every file the sidebar filter shows (".md" for docs). With
+   neither it does nothing, so it can never sweep the whole diff by accident. */
+function reviewFilteredFiles() {
+  const q = $("filter").value.toLowerCase();
+  let shown, what;
+  if (selDir) {
+    shown = meta.files.filter(f => f.path.startsWith(selDir + "/"));
+    what = `in ${selDir}/`;
+  } else if (q) {
+    shown = meta.files.filter(f => f.path.toLowerCase().includes(q));
+    what = `matching "${q}"`;
+  } else {
+    toast("click a folder, or type a filter (g), then F marks every file in it");
+    return;
+  }
+  if (!shown.length) { toast(`no files ${what}`); return; }
+  const todo = shown.filter(f => f.reviewed < f.blocks);
+  if (!todo.length) { toast(`all ${shown.length} files ${what} already reviewed`); return; }
+  todo.forEach(f => setFileReviewed(f, true));
+  renderSidebar(); renderRows(); drawMinimap(); outlineGlyphs();
+  toast(`${todo.length} file${todo.length > 1 ? "s" : ""} ${what} reviewed`);
+  if (todo.some(f => f.path === curPath)) nextUnreviewed(1);
 }
 function reviewSeenInFile() {   // V
   const targets = blocks.filter(b => b.seen && !b.reviewed);
@@ -1454,6 +1679,28 @@ document.addEventListener("visibilitychange", () => {
 });
 
 /* ---------- navigation ---------- */
+function blockOnScreen(b) {
+  const top = pane.scrollTop, bot = top + pane.clientHeight;
+  return offsets[b.r1 + 1] > top && offsets[b.r0] < bot;
+}
+/* Focus follows the scroll. Only ←/→/n/R used to move it, so after a mouse
+   scroll R marked whatever was focused last, often a block off screen. Once
+   the focused block has left the pane entirely, focus moves to the on-screen
+   block nearest the upper third, where ←/→/n park a block. Outside walkthrough
+   mode only: there the focus belongs to the step. */
+function followFocus() {
+  if (!file || wtOn || !blocks.length) return;
+  if (focusIdx >= 0 && blockOnScreen(blocks[focusIdx])) return;
+  const line = pane.scrollTop + pane.clientHeight / 3;
+  let best = -1, bestD = Infinity;
+  blocks.forEach((b, i) => {
+    if (!blockOnScreen(b)) return;
+    const y0 = offsets[b.r0], y1 = offsets[b.r1 + 1];
+    const d = line < y0 ? y0 - line : line > y1 ? line - y1 : 0;
+    if (d < bestD) { bestD = d; best = i; }
+  });
+  if (best >= 0) focusIdx = best;
+}
 function focusBlock(bi) {
   if (bi < 0 || bi >= blocks.length) return;
   focusIdx = bi;
@@ -1465,9 +1712,18 @@ function nextBlock(dir) {
   if (!blocks.length) return;
   focusBlock(Math.min(blocks.length - 1, Math.max(0, focusIdx + dir)));
 }
-function fileIndex() { return meta.files.findIndex(f => f.path === curPath); }
+/* Files in the order the tree draws them; ↑/↓, f and n walk this, not
+   meta.files. Git's byte order lists a folder's own files before its
+   subfolders and the tree lists subfolders first, so walking git's order
+   jumped around the tree. Mirrors renderTree's sort. */
+function treeOrder(node = buildTree(meta.files), out = []) {
+  const dirs = [...node.dirs.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+  for (const [, child] of dirs) treeOrder(child, out);
+  for (const f of [...node.files].sort((a, b) => a.path.localeCompare(b.path))) out.push(f);
+  return out;
+}
 function visibleFiles() {
-  return meta.files.filter(f => !(hideDone && f.reviewed >= f.blocks));
+  return treeOrder().filter(f => !(hideDone && f.reviewed >= f.blocks));
 }
 function nextFile(dir) {
   const vis = visibleFiles();
@@ -1483,7 +1739,8 @@ async function nextUnreviewed(dir) {   // n / N — crosses file boundaries
       (dir > 0 ? i > focusIdx : i < focusIdx));
     if (order.length) { focusBlock(dir > 0 ? order[0] : order[order.length - 1]); return; }
   }
-  const files = meta.files, start = Math.max(0, fileIndex());
+  const files = treeOrder();
+  const start = Math.max(0, files.findIndex(f => f.path === curPath));
   for (let k = 1; k <= files.length; k++) {
     const j = ((start + dir * k) % files.length + files.length) % files.length;
     if (files[j].reviewed < files[j].blocks) {
@@ -2061,11 +2318,31 @@ function snippet(el, text, s, e) {
   mk.textContent = text.slice(s, e);
   el.append(mk, text.slice(e));
 }
-function renderResults() {
+/* The right panel has two tabs. Each is wanted on its own terms (outline: o;
+   results: an open search with the panel not dismissed); the panel shows while
+   either is, on rpTab, falling back to the other tab when rpTab isn't wanted. */
+function tabWanted(t) { return t === "outline" ? outlineOn : (sOpen && sPanel); }
+function renderPanel() {
+  if (!tabWanted(rpTab)) rpTab = rpTab === "outline" ? "results" : "outline";
   const p = $("s-panel");
-  p.hidden = !(sOpen && sPanel);
+  p.hidden = !tabWanted(rpTab);
+  for (const t of ["outline", "results"])
+    $("sp-tab-" + t).classList.toggle("on", rpTab === t);
+  $("s-results").hidden = rpTab !== "results";
+  $("o-list").hidden = rpTab !== "outline";
+  if (rpTab === "outline") { $("sp-sub").textContent = ""; renderOutline(); }
+}
+function setOutline(on) {
+  outlineOn = on;
+  savePref("seendiff.outline", on ? "1" : "0");
+  if (on) rpTab = "outline";
+  renderPanel(); paneResized();
+}
+function renderResults() {
+  renderPanel();
+  const p = $("s-panel");
   $("s-panel-btn").classList.toggle("on", sPanel);
-  if (p.hidden) return;
+  if (p.hidden || rpTab !== "results") return;
   $("sp-sub").textContent = sGlobal ? sGlobal.files.length + " files" : "";
   const box = $("s-results");
   box.textContent = "";
@@ -2159,6 +2436,7 @@ function openSearch() {
   // query resets that state
   sOpen = true;
   $("searchbar").hidden = false;
+  if (sPanel) rpTab = "results";
   renderResults();
   paneResized();
   const inp = $("s-input");
@@ -2178,6 +2456,7 @@ function queryChanged() {
   sQuery = $("s-input").value;
   sGlobal = null; sCur = null;
   sPanel = true;                      // a new query brings a dismissed panel back
+  rpTab = "results";
   runFileSearch();
   if (sMatches.length) gotoMatch(nearestMatch(findRow(pane.scrollTop)));
   else redrawSearch();
@@ -2197,10 +2476,18 @@ $("s-regex").onclick = () => {
 };
 $("s-panel-btn").onclick = () => {
   sPanel = !sPanel;
+  if (sPanel) rpTab = "results";
   $("s-panel-btn").classList.toggle("on", sPanel);
   renderResults(); paneResized();
 };
-$("sp-close").onclick = () => $("s-panel-btn").onclick();
+$("sp-close").onclick = () =>      // closes the tab in front
+  rpTab === "outline" ? setOutline(false) : $("s-panel-btn").onclick();
+$("sp-tab-outline").onclick = () => setOutline(true);
+$("sp-tab-results").onclick = () => {
+  if (!sOpen) openSearch();
+  sPanel = true; rpTab = "results";
+  renderResults(); paneResized();
+};
 $("s-close").onclick = closeSearch;
 /* panel resize: same pattern as the sidebar resizer, mirrored */
 {
@@ -2244,7 +2531,7 @@ addEventListener("keydown", e => {
   if (e.target === $("filter")) {
     if (e.key === "Escape") $("filter").blur();
     if (e.key === "Enter") {
-      const vis = visibleFiles().filter(f =>
+      const vis = meta.files.filter(f => !(hideDone && f.reviewed >= f.blocks) &&
         f.path.toLowerCase().includes($("filter").value.toLowerCase()));
       if (vis.length) { openFile(vis[0].path); $("filter").blur(); }
     }
@@ -2278,6 +2565,9 @@ addEventListener("keydown", e => {
       toast(wtDetail ? "detail steps on" : "detail steps off"); }
   else if (wtOn && k >= "1" && k <= "9") { stop(); wtGotoAct(+k - 1); }
   else if (k === "R") { stop(); if (focusIdx >= 0) {
+      // never mark a block you can't see: bring it on screen first
+      if (!blockOnScreen(blocks[focusIdx])) {
+        focusBlock(focusIdx); toast("R again to mark this block"); return; }
       const wasRev = blocks[focusIdx].reviewed;
       toggleReviewed(focusIdx);
       // in walkthrough mode R stays put: the advance belongs to →
@@ -2290,10 +2580,13 @@ addEventListener("keydown", e => {
   else if (k === "d") pane.scrollTop += pane.clientHeight / 2;
   else if (k === "u") pane.scrollTop -= pane.clientHeight / 2;
   else if (k === "V") { stop(); reviewSeenInFile(); }
+  else if (k === "F") { stop(); reviewFilteredFiles(); }
+  else if (k === "o") { stop();
+      setOutline(!(outlineOn && rpTab === "outline" && !$("s-panel").hidden)); }
   else if (k === "f") { stop();
       const f = meta.files.find(x => x.path === curPath);
       if (f && f.reviewed < f.blocks) toggleFileReviewed(f);
-      nextFile(1); }
+      nextUnreviewed(1); }   // skips files already reviewed, unlike ↓
   else if (k === "y") { stop(); copyRefWithContent(); }
   else if (k === "Y") { stop(); copyUnreviewedRefs(); }
   else if (k === "s") { stop(); setSplit(!split); }
@@ -2309,7 +2602,8 @@ pane.addEventListener("scroll", () => {
   rafPending = true;
   requestAnimationFrame(() => {
     rafPending = false;
-    renderRows(); drawMinimap(); evalSeen();
+    followFocus();
+    renderRows(); drawMinimap(); evalSeen(); outlineCur();
     // the hash carries a line index, not a view index, so it survives a
     // toggle; updateHash also carries the walkthrough step through
     updateHash();
@@ -2335,6 +2629,7 @@ $("filter").addEventListener("input", renderSidebar);
   setFont(localStorage.getItem("seendiff.font") || FONTS[0]);
   setSplit(split);
   $("s-regex").classList.toggle("on", sRegex);
+  renderPanel();            // the outline tab, if it was left open
   layoutNotches();          // before the first renderSidebar paints the bar
   await loadMeta();
   await loadWalkthrough();
@@ -2355,7 +2650,7 @@ $("filter").addEventListener("input", renderSidebar);
   if (start && known(start)) {
     await openFile(start, +(h.get("l") || 0) || undefined);
   } else if (meta.files.length) {
-    await openFile(meta.files[0].path);
+    await openFile(treeOrder()[0].path);     // the top of the tree
   }
   if (wt) {
     const wparam = h.get("w");

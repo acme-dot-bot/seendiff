@@ -132,3 +132,11 @@ def test_file_payload_carries_the_outline(client):
     """The outline tab reads it from /api/file (README §outline)."""
     d = client.get("/api/file", params={"path": "a.py"}).json()
     assert [(n["k"], n["n"]) for n in d["outline"]] == [("def", "alpha"), ("def", "beta")]
+
+
+def test_theme_css_draws_no_error_tokens():
+    # what a lexer can't parse (Tailwind's @apply) is not an error in the code
+    from seendiff.server import _theme_css
+    css = _theme_css()
+    assert ".hl .k " in css
+    assert ".err" not in css

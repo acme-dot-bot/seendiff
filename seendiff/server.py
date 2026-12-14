@@ -169,10 +169,14 @@ def _theme_css() -> str:
         css = HtmlFormatter(style=style).get_style_defs(
             f'[data-theme="{theme}"] .hl')
         # the app owns backgrounds; a style's own background (nord #2e3440,
-        # default #f8f8f8) would otherwise paint a box behind every line
+        # default #f8f8f8) would otherwise paint a box behind every line.
+        # Error tokens are only what the lexer couldn't parse (Tailwind's
+        # @apply in CSS), not errors in the code, so they get no red box
+        # (default) or red fill (solarized): they read as plain text.
         css = "\n".join(
             line for line in css.splitlines()
-            if "background" not in line or " .hl ." in line)
+            if ("background" not in line or " .hl ." in line)
+            and " .hl .err " not in line)
         parts.append(f"/* {theme}: pygments {style} */\n{css}")
     return "\n\n".join(parts)
 

@@ -17,6 +17,7 @@ from pygments.formatters import HtmlFormatter
 
 from . import git as G
 from . import highlight as H
+from . import outline as O
 from . import store
 from . import walkthrough as W
 
@@ -25,6 +26,7 @@ STATIC = Path(__file__).parent / "static"
 THEME_STYLES = {
     "light": "default",
     "dark": "github-dark",
+    "github": "default",          # regraded to github.com's colours in index.html
     "solarized-dark": "solarized-dark",
     "solarized-light": "solarized-light",
     "space": "nord",
@@ -167,10 +169,14 @@ def _theme_css() -> str:
         css = HtmlFormatter(style=style).get_style_defs(
             f'[data-theme="{theme}"] .hl')
         # the app owns backgrounds; a style's own background (nord #2e3440,
-        # default #f8f8f8) would otherwise paint a box behind every line
+        # default #f8f8f8) would otherwise paint a box behind every line.
+        # Error tokens are only what the lexer couldn't parse (Tailwind's
+        # @apply in CSS), not errors in the code, so they get no red box
+        # (default) or red fill (solarized): they read as plain text.
         css = "\n".join(
             line for line in css.splitlines()
-            if "background" not in line or " .hl ." in line)
+            if ("background" not in line or " .hl ." in line)
+            and " .hl .err " not in line)
         parts.append(f"/* {theme}: pygments {style} */\n{css}")
     return "\n\n".join(parts)
 
@@ -206,7 +212,8 @@ def _counts(fd: G.FileDiff, states) -> tuple[int, int, int, int, int, int]:
 
 def _build_file_payload(st: AppState, fd: G.FileDiff) -> dict:
     """The immutable part of /api/file (rows + tokens), disk-cached."""
-    key = hashlib.sha256(fd.path.encode()).hexdigest()[:16] + ".json"
+    # bump the suffix when the payload's shape changes: v2 added "outline"
+    key = hashlib.sha256(fd.path.encode()).hexdigest()[:16] + ".v2.json"
     disk = st.disk_cache_dir() / key
     if fd.path in st.file_cache:
         return st.file_cache[fd.path]
@@ -247,6 +254,7 @@ def _build_file_payload(st: AppState, fd: G.FileDiff) -> dict:
              "kind": b.kind if b.runs else "meta"}
             for b in fd.blocks
         ],
+        "outline": O.build(rows, toks),
         "lines": lines,
     }
     st.file_cache[fd.path] = payload

@@ -6,8 +6,10 @@ construction — no spans ever cross a line boundary.
 """
 from __future__ import annotations
 
+from pygments.lexer import inherit
 from pygments.lexers import get_lexer_for_filename
-from pygments.token import STANDARD_TYPES
+from pygments.lexers.jsx import JsxLexer, TsxLexer
+from pygments.token import STANDARD_TYPES, Comment, Error
 from pygments.util import ClassNotFound
 
 MAX_LINES = 10_000
@@ -19,7 +21,32 @@ MAX_MEAN_LINE_LEN = 500
 _EXT_FALLBACK = {".jsx": "x.js", ".tsx": "x.ts"}
 
 
+# Pygments has no rule for comments between a tag's props.
+_TAG_COMMENTS = {
+    "tag": [
+        (r"//[^\n]*", Comment.Single),
+        (r"/\*.*?\*/", Comment.Multiline),
+        inherit,
+    ],
+}
+
+
+class _JsxLexer(JsxLexer):
+    tokens = _TAG_COMMENTS
+
+
+class _TsxLexer(TsxLexer):
+    tokens = _TAG_COMMENTS
+
+
+_LEXER_OVERRIDES = {JsxLexer: _JsxLexer, TsxLexer: _TsxLexer}
+
+
 def _short_class(tok_type) -> str:
+    # An error token means Pygments lacks a rule, not that the code is wrong,
+    # so it renders as plain text instead of the themes' red box.
+    if tok_type is Error:
+        return ""
     while tok_type not in STANDARD_TYPES:
         tok_type = tok_type.parent
     return STANDARD_TYPES[tok_type]
@@ -27,12 +54,14 @@ def _short_class(tok_type) -> str:
 
 def resolve_lexer(filename: str):
     try:
-        return get_lexer_for_filename(filename, stripnl=False, ensurenl=False)
+        lexer = get_lexer_for_filename(filename, stripnl=False, ensurenl=False)
     except ClassNotFound:
         for ext, alias in _EXT_FALLBACK.items():
             if filename.endswith(ext):
                 return get_lexer_for_filename(alias, stripnl=False, ensurenl=False)
         raise
+    override = _LEXER_OVERRIDES.get(type(lexer))
+    return override(stripnl=False, ensurenl=False) if override else lexer
 
 
 def lang_for(filename: str) -> str | None:
